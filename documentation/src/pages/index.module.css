@@ -4,12 +4,16 @@
 
 /* Hero */
 .hero {
-  padding: 5rem 2rem 3rem;
+  min-height: calc(100svh - var(--ifm-navbar-height));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1.5rem, 4vh, 4rem) 2rem;
   text-align: center;
 }
 
 .heroInner {
-  max-width: 800px;
+  max-width: 900px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -21,31 +25,36 @@
   padding: 0.35rem 1rem;
   border-radius: 999px;
   border: 1px solid var(--border-subtle);
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   color: var(--text-subtle);
-  margin-bottom: 2rem;
+  margin-bottom: clamp(1rem, 3.5vh, 2.5rem);
   letter-spacing: 0.02em;
 }
 
 .heroLogo {
-  max-width: 300px;
-  margin-bottom: 1.5rem;
+  width: clamp(220px, 45vh, 420px);
+  margin-bottom: clamp(1rem, 3vh, 2rem);
 }
 
 .heroSubtitle {
-  font-size: 1.35rem;
-  line-height: 1.6;
+  font-size: clamp(1.15rem, 2.9vh, 1.65rem);
+  line-height: 1.5;
   color: var(--text-standard);
-  max-width: 600px;
-  margin-bottom: 2rem;
+  max-width: 780px;
+  margin-bottom: clamp(1.25rem, 3.5vh, 2.5rem);
 }
 
 .heroActions {
   display: flex;
   gap: 1rem;
-  margin-bottom: 3rem;
+  margin-bottom: clamp(1.5rem, 5vh, 3.5rem);
   flex-wrap: wrap;
   justify-content: center;
+}
+
+.heroActions :global(.button) {
+  font-size: 1.15rem;
+  padding: 0.85rem 2rem;
 }
 
 .secondaryButton {
@@ -55,7 +64,7 @@
 
 .heroStats {
   display: flex;
-  gap: 2rem;
+  gap: 2.5rem;
   align-items: center;
   flex-wrap: wrap;
   justify-content: center;
@@ -68,19 +77,19 @@
 }
 
 .statNumber {
-  font-size: 1.5rem;
+  font-size: 2rem;
   font-weight: 700;
   color: var(--text-prominent);
 }
 
 .statLabel {
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   color: var(--text-subtle);
 }
 
 .statDivider {
   width: 1px;
-  height: 2.5rem;
+  height: 3rem;
   background: var(--border-subtle);
 }
 
@@ -99,7 +108,7 @@
 }
 
 .sectionTitle {
-  font-size: 1.75rem;
+  font-size: 2.25rem;
   font-weight: 600;
   text-align: center;
   margin-bottom: 0.75rem;
@@ -115,95 +124,41 @@
   line-height: 1.6;
 }
 
-/* Features — top row (3 big cards) */
-.featuresGridTop {
+/* Capabilities */
+.capabilitiesGrid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 2rem;
-  margin-bottom: 2rem;
+  gap: 1.25rem;
+  margin-top: 1.5rem;
 }
 
-.featureCard {
-  padding: 1.75rem;
+.capability {
+  padding: 1.5rem;
   border-radius: 12px;
   border: 1px solid var(--border-subtle);
   background: var(--background-app);
-  transition: border-color 0.2s ease;
 }
 
-.featureCard:hover {
-  border-color: var(--border-standard);
-}
-
-.featureIcon {
-  font-size: 1.5rem;
-  margin-bottom: 0.75rem;
-}
-
-.featureTitle {
+.capabilityTitle {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
   font-size: 1.1rem;
   font-weight: 600;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.75rem;
   color: var(--text-prominent);
 }
 
-.featureDescription {
+.capabilityIcon {
+  flex-shrink: 0;
+  color: var(--ifm-link-color);
+}
+
+.capabilityDescription {
+  margin: 0;
   font-size: 0.9rem;
   color: var(--text-subtle);
   line-height: 1.6;
-}
-
-.featureDescription p {
-  margin: 0;
-}
-
-.featureDescription a {
-  font-weight: 500;
-}
-
-/* Features — bottom row (4 smaller cards) */
-.featuresGridBottom {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1.5rem;
-}
-
-.smallCard {
-  padding: 1.25rem;
-  border-radius: 12px;
-  border: 1px solid var(--border-subtle);
-  background: var(--background-app);
-  transition: border-color 0.2s ease;
-}
-
-.smallCard:hover {
-  border-color: var(--border-standard);
-}
-
-.smallCardIcon {
-  font-size: 1.25rem;
-  margin-bottom: 0.5rem;
-}
-
-.smallCardTitle {
-  font-size: 0.95rem;
-  font-weight: 600;
-  margin-bottom: 0.4rem;
-  color: var(--text-prominent);
-}
-
-.smallCardDescription {
-  font-size: 0.85rem;
-  color: var(--text-subtle);
-  line-height: 1.55;
-}
-
-.smallCardDescription p {
-  margin: 0;
-}
-
-.smallCardDescription a {
-  font-weight: 500;
 }
 
 /* Standards Grid */
@@ -264,17 +219,10 @@
   color: inherit;
 }
 
-.communityCard h3 {
-  font-size: 1rem;
-  font-weight: 600;
-  margin-bottom: 0.5rem;
-  color: var(--text-prominent);
-}
-
 .communityCard p {
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   color: var(--text-subtle);
-  line-height: 1.5;
+  line-height: 1.6;
   margin: 0;
 }
 
@@ -355,11 +303,7 @@
 
 /* Responsive */
 @media (max-width: 996px) {
-  .featuresGridTop {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .featuresGridBottom {
+  .capabilitiesGrid {
     grid-template-columns: repeat(2, 1fr);
   }
 
@@ -389,11 +333,7 @@
     display: none;
   }
 
-  .featuresGridTop {
-    grid-template-columns: 1fr;
-  }
-
-  .featuresGridBottom {
+  .capabilitiesGrid {
     grid-template-columns: 1fr;
   }
 
