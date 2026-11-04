@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Goose Playground</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; }
+      body {
+        display: flex;
+        flex-direction: column;
+        font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+        background: #f4f4f5;
+        color: #18181b;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        height: 48px;
+        padding: 0 16px;
+        background: #fff;
+        border-bottom: 1px solid #e4e4e7;
+        flex-shrink: 0;
+      }
+      .brand {
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+        white-space: nowrap;
+      }
+      .brand span { color: #71717a; font-weight: 400; }
+      nav {
+        display: flex;
+        gap: 2px;
+        padding: 3px;
+        background: #f4f4f5;
+        border-radius: 999px;
+      }
+      nav button {
+        border: 0;
+        background: transparent;
+        padding: 6px 14px;
+        border-radius: 999px;
+        font: inherit;
+        font-size: 13px;
+        color: #52525b;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      nav button:hover { color: #18181b; }
+      nav button[aria-selected='true'] {
+        background: #fff;
+        color: #18181b;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+      }
+      .spacer { flex: 1; }
+      .note { font-size: 12px; color: #71717a; white-space: nowrap; }
+      #reset {
+        border: 1px solid #e4e4e7;
+        background: #fff;
+        border-radius: 999px;
+        padding: 5px 12px;
+        font: inherit;
+        font-size: 12px;
+        color: #3f3f46;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      #reset:hover { background: #f4f4f5; }
+      #reset:disabled { opacity: 0.5; cursor: wait; }
+      main { position: relative; flex: 1; min-height: 0; }
+      iframe {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+        background: #fff;
+      }
+      iframe[hidden] { display: none; }
+      @media (max-width: 720px) { .note { display: none; } }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">goose <span>playground</span></div>
+      <nav role="tablist">
+        <button role="tab" data-tab="app">Goose app</button>
+        <button role="tab" data-tab="current">Current onboarding</button>
+        <button role="tab" data-tab="new">New onboarding</button>
+      </nav>
+      <div class="spacer"></div>
+      <span class="note" id="note"></span>
+      <button id="reset" hidden>Reset onboarding</button>
+    </header>
+    <main id="frames"></main>
+
+    <script>
+      // Each tab is the real goose UI in its own frame. The onboarding tabs use a
+      // throwaway backend (?backend=fresh) so they never touch your real settings.
+      const TABS = {
+        app: { src: '/playground/app.html', note: 'Your real goose settings' },
+        current: {
+          src: '/playground/app.html?backend=fresh',
+          note: 'Today’s onboarding, as shipped · throwaway settings',
+        },
+        new: {
+          src: '/playground/new-onboarding.html?backend=fresh',
+          note: 'Prototype · edit playground/new-onboarding/',
+        },
+      };
+
+      // After the new onboarding finishes, the Goose app tab switches to the setup
+      // it just made (e.g. Mesh LLM) so you can keep working with it. Reset
+      // switches it back to your real settings.
+      const ONBOARDING_SETUP_KEY = 'goose-playground:app-uses-onboarding-setup';
+      const APP_ONBOARDING_SETUP = {
+        src: '/playground/app.html?backend=fresh',
+        note: 'Using the setup from New onboarding · Reset to go back to your settings',
+      };
+      const appTab = () =>
+        sessionStorage.getItem(ONBOARDING_SETUP_KEY) ? APP_ONBOARDING_SETUP : TABS.app;
+      const tabInfo = (tab) => (tab === 'app' ? appTab() : TABS[tab]);
+
+      const frames = {};
+      const frameHost = document.getElementById('frames');
+      const resetButton = document.getElementById('reset');
+      const note = document.getElementById('note');
+      let active = null;
+
+      function frameFor(tab) {
+        if (!frames[tab]) {
+          const frame = document.createElement('iframe');
+          frame.src = tabInfo(tab).src;
+          frame.title = tab;
+          frame.allow = 'clipboard-read; clipboard-write; microphone';
+          frameHost.appendChild(frame);
+          frames[tab] = frame;
+        }
+        return frames[tab];
+      }
+
+      function show(tab) {
+        if (!TABS[tab]) tab = 'app';
+        active = tab;
+        for (const [name, frame] of Object.entries(frames)) frame.hidden = name !== tab;
+        frameFor(tab).hidden = false;
+        document.querySelectorAll('nav button').forEach((button) => {
+          button.setAttribute('aria-selected', String(button.dataset.tab === tab));
+        });
+        resetButton.hidden = tab === 'app' && !sessionStorage.getItem(ONBOARDING_SETUP_KEY);
+        note.textContent = tabInfo(tab).note;
+        if (location.hash !== '#' + tab) history.replaceState(null, '', '#' + tab);
+      }
+
+      document.querySelectorAll('nav button').forEach((button) => {
+        button.addEventListener('click', () => show(button.dataset.tab));
+      });
+
+      resetButton.addEventListener('click', async () => {
+        resetButton.disabled = true;
+        resetButton.textContent = 'Resetting…';
+        try {
+          const response = await fetch('/__playground/reset-fresh', { method: 'POST' });
+          if (!response.ok) throw new Error(await response.text());
+          sessionStorage.removeItem(ONBOARDING_SETUP_KEY);
+          for (const tab of ['app', 'current', 'new']) {
+            if (frames[tab]) frames[tab].src = tabInfo(tab).src;
+          }
+          show(active);
+        } catch (error) {
+          alert('Reset failed: ' + error.message);
+        } finally {
+          resetButton.disabled = false;
+          resetButton.textContent = 'Reset onboarding';
+        }
+      });
+
+      window.addEventListener('message', (event) => {
+        if (event.origin !== location.origin) return;
+        if (event.data?.type === 'goose-playground:open-tab') show(event.data.tab);
+        if (event.data?.type === 'goose-playground:use-onboarding-setup') {
+          sessionStorage.setItem(ONBOARDING_SETUP_KEY, '1');
+          if (frames.app) frames.app.src = APP_ONBOARDING_SETUP.src;
+          show('app');
+        }
+      });
+
+      window.addEventListener('hashchange', () => {
+        if (location.hash.slice(1) !== active) show(location.hash.slice(1));
+      });
+
+      show(location.hash.slice(1));
+    </script>
+  </body>

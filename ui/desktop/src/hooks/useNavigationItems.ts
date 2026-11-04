@@ -1,5 +1,6 @@
 import {
   AppWindow,
+  Boxes,
   Clock,
   FileText,
   History,
@@ -26,6 +27,7 @@ export const NAV_ITEMS: NavItem[] = [
   { id: 'apps', path: '/apps', label: 'Apps', icon: AppWindow },
   { id: 'scheduler', path: '/schedules', label: 'Scheduler', icon: Clock },
   { id: 'extensions', path: '/extensions', label: 'Extensions', icon: Puzzle },
+  { id: 'buildAgent', path: '/build-agent', label: 'Build Your Own Agent', icon: Boxes },
   { id: 'sessions', path: '/sessions', label: 'Session History', icon: History },
 ];
 
@@ -63,6 +65,10 @@ const navItemMessages = defineMessages({
   extensions: {
     id: 'navigation.itemExtensions',
     defaultMessage: 'Extensions',
+  },
+  buildAgent: {
+    id: 'navigation.itemBuildAgent',
+    defaultMessage: 'Build Your Own Agent',
   },
   sessions: {
     id: 'navigation.itemSessions',

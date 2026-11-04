@@ -1,0 +1,72 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>New onboarding · Goose Playground</title>
+    <script>
+      // Initialize theme before any content loads
+      (function () {
+        function initializeTheme() {
+          try {
+            if (window.localStorage) {
+              const useSystemTheme = localStorage.getItem('use_system_theme') === 'true';
+              const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+              const savedTheme = localStorage.getItem('theme');
+              const isDark = useSystemTheme
+                ? systemPrefersDark
+                : savedTheme
+                  ? savedTheme === 'dark'
+                  : systemPrefersDark;
+
+              if (isDark) {
+                document.documentElement.classList.add('dark');
+                document.documentElement.style.colorScheme = 'dark';
+              } else {
+                document.documentElement.classList.remove('dark');
+                document.documentElement.style.colorScheme = 'light';
+              }
+            } else {
+              const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+              if (systemPrefersDark) {
+                document.documentElement.classList.add('dark');
+                document.documentElement.style.colorScheme = 'dark';
+              } else {
+                document.documentElement.classList.remove('dark');
+                document.documentElement.style.colorScheme = 'light';
+              }
+            }
+          } catch (error) {
+            console.warn(
+              'Failed to initialize theme from localStorage, using system preference:',
+              error
+            );
+            const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (systemPrefersDark) {
+              document.documentElement.classList.add('dark');
+              document.documentElement.style.colorScheme = 'dark';
+            } else {
+              document.documentElement.classList.remove('dark');
+              document.documentElement.style.colorScheme = 'light';
+            }
+          }
+        }
+
+        // Run immediately
+        initializeTheme();
+
+        // Retry after DOM is ready if initial attempt failed
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', function () {
+            setTimeout(initializeTheme, 50);
+          });
+        }
+      })();
+    </script>
+    <link href="/src/styles/main.css" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/playground/browser-shim.ts"></script>
+    <script type="module" src="/playground/new-onboarding/main.tsx"></script>
+  </body>
+</html>

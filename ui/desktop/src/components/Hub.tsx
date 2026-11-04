@@ -7,7 +7,15 @@
  * lives there.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import { useLocation } from 'react-router';
 import { defineMessages, useIntl } from '../i18n';
 import { AppEvents } from '../constants/events';
@@ -54,11 +62,17 @@ export default function Hub({
   setView,
   draftRef,
   liveVoice,
+  header,
+  prepareFirstMessage,
 }: {
   setView: (view: View, viewOptions?: ViewOptions) => void;
   /** Unsent input of this screen, kept above the route outlet across the unmount. */
   draftRef: RefObject<string>;
   liveVoice: LiveVoiceController;
+  /** Replaces the clock and greeting, for start screens with a specific purpose. */
+  header?: ReactNode;
+  /** Adds context to the message that starts the chat (e.g. which docs to use). */
+  prepareFirstMessage?: (message: string) => string;
 }) {
   const intl = useIntl();
   const { state } = useLocation();
@@ -173,8 +187,9 @@ export default function Hub({
   };
 
   const handleSubmit = async (input: UserInput) => {
-    const { msg: userMessage, images } = input;
-    if (!(images.length > 0 || userMessage.trim())) return;
+    const { msg: typedMessage, images } = input;
+    if (!(images.length > 0 || typedMessage.trim())) return;
+    const userMessage = prepareFirstMessage ? prepareFirstMessage(typedMessage) : typedMessage;
 
     const draftAtSubmit = draftRef.current;
     const session = await createHubSession();
@@ -225,15 +240,19 @@ export default function Hub({
   return (
     <div className="flex flex-col h-full min-h-0 items-center justify-center px-6 relative">
       <div className="w-full max-w-3xl">
-        <div className="flex items-baseline gap-2 mb-1">
-          <span className="text-6xl font-light text-text-primary tracking-tight tabular-nums">
-            {time}
-          </span>
-          {meridiem ? (
-            <span className="text-2xl font-light text-text-secondary">{meridiem}</span>
-          ) : null}
-        </div>
-        <p className="text-xl text-text-secondary mb-6">{greeting}</p>
+        {header ?? (
+          <>
+            <div className="flex items-baseline gap-2 mb-1">
+              <span className="text-6xl font-light text-text-primary tracking-tight tabular-nums">
+                {time}
+              </span>
+              {meridiem ? (
+                <span className="text-2xl font-light text-text-secondary">{meridiem}</span>
+              ) : null}
+            </div>
+            <p className="text-xl text-text-secondary mb-6">{greeting}</p>
+          </>
+        )}
 
         <ChatInputCard>
           <ChatInput

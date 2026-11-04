@@ -46,6 +46,7 @@ import ExtensionsView, { ExtensionsViewOptions } from './components/extensions/E
 import RecipesView from './components/recipes/RecipesView';
 import SkillsView from './components/skills/SkillsView';
 import AppsView from './components/apps/AppsView';
+import BuildAgentView from './components/gdk/BuildAgentView';
 import StandaloneAppView from './components/apps/StandaloneAppView';
 import { View, ViewOptions } from './utils/navigationUtils';
 
@@ -74,6 +75,17 @@ const HubRouteWrapper = ({
 }) => {
   const setView = useNavigation();
   return <Hub setView={setView} draftRef={draftRef} liveVoice={liveVoice} />;
+};
+
+const BuildAgentRouteWrapper = ({
+  draftRef,
+  liveVoice,
+}: {
+  draftRef: RefObject<string>;
+  liveVoice: LiveVoiceController;
+}) => {
+  const setView = useNavigation();
+  return <BuildAgentView setView={setView} draftRef={draftRef} liveVoice={liveVoice} />;
 };
 
 export function resolveSessionInitialMessage(
@@ -356,6 +368,7 @@ export function AppInner() {
   // here so it outlives that unmount, and in a ref rather than state because nothing
   // above the outlet has to render on a keystroke.
   const hubDraftRef = useRef('');
+  const buildAgentDraftRef = useRef('');
 
   const MAX_ACTIVE_SESSIONS = 10;
 
@@ -672,6 +685,12 @@ export function AppInner() {
                 }
               />
               <Route path="apps" element={<AppsView />} />
+              <Route
+                path="build-agent"
+                element={
+                  <BuildAgentRouteWrapper draftRef={buildAgentDraftRef} liveVoice={liveVoice} />
+                }
+              />
               <Route path="sessions" element={<SessionsRoute />} />
               <Route path="schedules" element={<SchedulesRoute />} />
               <Route path="recipes" element={<RecipesRoute />} />
